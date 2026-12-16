@@ -66,10 +66,20 @@
   // ---------------- tema ----------------
   var currentTheme = 'auto';
 
+  function systemPrefersDark() {
+    // No Android, prefers-color-scheme vem do tema da Activity, não do modo
+    // claro/escuro do sistema. Se houver bridge nativa, pergunta-lhe.
+    var b = bridge();
+    if (b && typeof b.systemDark === 'function') {
+      try { return !!b.systemDark(); } catch (e) { /* usar o browser */ }
+    }
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
   function resolveDark(pref) {
     if (pref === 'dark') { return true; }
     if (pref === 'light') { return false; }
-    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    return systemPrefersDark();
   }
 
   function applyTheme(pref) {
@@ -99,6 +109,11 @@
     Store.save(state);
     markThemeSeg();
   }
+
+  // O Activity avisa quando o modo claro/escuro do sistema muda.
+  window.__onSystemThemeChanged = function () {
+    if (currentTheme === 'auto') { applyTheme('auto'); }
+  };
 
   // Congela os preços em cada dia e mês: o que foi registado não muda quando
   // as Definições mudarem. Só carimba o que ainda não tem preços próprios.
@@ -1529,12 +1544,12 @@
     var btn = $('btn-restore');
     if (btn.dataset.armed !== '1') {
       btn.dataset.armed = '1';
-      btn.textContent = 'Confirmar restauro?';
-      setTimeout(function () { btn.dataset.armed = ''; btn.textContent = 'Restaurar cópia'; }, 4000);
+      btn.textContent = 'Confirmar importação?';
+      setTimeout(function () { btn.dataset.armed = ''; btn.textContent = 'Importar cópia'; }, 4000);
       return;
     }
     btn.dataset.armed = '';
-    btn.textContent = 'Restaurar cópia';
+    btn.textContent = 'Importar cópia';
 
     pickFile().then(function (file) {
       var txt = fromBase64(file.base64);
@@ -1596,8 +1611,10 @@
       conn.disabled = !st.gisReady;
     }
     if (sync) {
-      sync.hidden = !st.authorized;
+      var retry = !!(st.enabled && st.authorized && !st.busy && (st.error || drivePendingJson));
+      sync.hidden = !retry;
       sync.disabled = !!st.busy;
+      sync.textContent = 'Tentar novamente';
     }
   }
 
@@ -1852,7 +1869,7 @@
         try { info = JSON.parse(b.backupInfo()).ultima || ''; } catch (e) { info = ''; }
       }
       if (window.__EXTRAS_PWA__) {
-        bh.textContent = 'Os dados são gravados automaticamente. Usa Guardar cópia para os salvaguardar fora do iPhone.';
+        bh.textContent = 'Os dados são gravados automaticamente. Usa Exportar cópia para os salvaguardar fora do iPhone.';
       } else {
         bh.textContent = info
           ? 'Cópia automática: última em ' + info + ' (Downloads/Horas Extra/backups).'
@@ -1869,42 +1886,69 @@
     return Number(String(v).replace(',', '.'));
   }
 
-  function saveSettings() {
-    var target = num($('set-target').value);
-    var threshold = num($('set-threshold').value);
-    var bonus = num($('set-bonus').value);
-    var taxa = num($('set-rate').value);
-    var folgaEur = num($('set-folgaeur').value);
-    var diariaPt = num($('set-diaria-pt').value);
-    var diariaInt = num($('set-diaria-int').value);
+  function lerDefinicoesDoFormulario() {
+    var targetRaw = String($('set-target').value).trim();
+    var thresholdRaw = String($('set-threshold').value).trim();
+    var bonusRaw = String($('set-bonus').value).trim();
+    var taxaRaw = String($('set-rate').value).trim();
+    var folgaRaw = String($('set-folgaeur').value).trim();
+    var diariaPtRaw = String($('set-diaria-pt').value).trim();
+    var diariaIntRaw = String($('set-diaria-int').value).trim();
 
-    if (!isFinite(target) || target < 1 || target > 24) { toast('Hora limite inválida.'); return; }
-    if (!isFinite(threshold) || threshold < 0 || threshold > 24) { toast('Limite do jantar inválido.'); return; }
-    if (!isFinite(bonus) || bonus < 0) { toast('Valor do jantar inválido.'); return; }
-    if (!isFinite(taxa) || taxa < 0) { toast('Valor da hora extra inválido.'); return; }
-    if (!isFinite(folgaEur) || folgaEur < 0) { toast('Valor da folga inválido.'); return; }
-    if (!isFinite(diariaPt) || diariaPt < 0) { toast('Diária de Portugal inválida.'); return; }
-    if (!isFinite(diariaInt) || diariaInt < 0) { toast('Diária do estrangeiro inválida.'); return; }
+    if (targetRaw === '') { return { erro: 'Hora limite inválida.' }; }
+    var target = num(targetRaw);
+    if (!isFinite(target) || target < 1 || target > 24) { return { erro: 'Hora limite inválida.' }; }
+    if (thresholdRaw === '') { return { erro: 'Limite do jantar inválido.' }; }
+    var threshold = num(thresholdRaw);
+    if (!isFinite(threshold) || threshold < 0 || threshold > 24) { return { erro: 'Limite do jantar inválido.' }; }
+    if (bonusRaw === '') { return { erro: 'Valor do jantar inválido.' }; }
+    var bonus = num(bonusRaw);
+    if (!isFinite(bonus) || bonus < 0) { return { erro: 'Valor do jantar inválido.' }; }
+    if (taxaRaw === '') { return { erro: 'Valor da hora extra inválido.' }; }
+    var taxa = num(taxaRaw);
+    if (!isFinite(taxa) || taxa < 0) { return { erro: 'Valor da hora extra inválido.' }; }
+    if (folgaRaw === '') { return { erro: 'Valor da folga inválido.' }; }
+    var folgaEur = num(folgaRaw);
+    if (!isFinite(folgaEur) || folgaEur < 0) { return { erro: 'Valor da folga inválido.' }; }
+    if (diariaPtRaw === '') { return { erro: 'Diária de Portugal inválida.' }; }
+    var diariaPt = num(diariaPtRaw);
+    if (!isFinite(diariaPt) || diariaPt < 0) { return { erro: 'Diária de Portugal inválida.' }; }
+    if (diariaIntRaw === '') { return { erro: 'Diária do estrangeiro inválida.' }; }
+    var diariaInt = num(diariaIntRaw);
+    if (!isFinite(diariaInt) || diariaInt < 0) { return { erro: 'Diária do estrangeiro inválida.' }; }
 
-    state.settings = {
-      dailyTargetMin: Math.round(target * 60),
-      bonusThresholdMin: Math.round(threshold * 60),
-      bonusEur: bonus,
-      extraRateEur: taxa,
-      folgaEur: folgaEur,
-      diariaPtEur: diariaPt,
-      diariaIntEur: diariaInt,
-      theme: currentTheme,
-      autoPunch: (function () {
-        var cfg = autoPicagemCfg();
-        var r = Number($('set-auto-radius').value);
-        return { on: cfg.on, lat: cfg.lat, lng: cfg.lng, radius: isFinite(r) && r >= 100 ? Math.round(r) : cfg.radius };
-      })()
+    var cfg = autoPicagemCfg();
+    var radius = cfg.radius;
+    var r = String($('set-auto-radius').value).trim();
+    if (r !== '') {
+      var radiusValue = num(r);
+      if (isFinite(radiusValue) && radiusValue >= 100) { radius = Math.round(radiusValue); }
+    }
+    return {
+      settings: {
+        dailyTargetMin: Math.round(target * 60),
+        bonusThresholdMin: Math.round(threshold * 60),
+        bonusEur: bonus,
+        extraRateEur: taxa,
+        folgaEur: folgaEur,
+        diariaPtEur: diariaPt,
+        diariaIntEur: diariaInt,
+        theme: currentTheme,
+        autoPunch: { on: cfg.on, lat: cfg.lat, lng: cfg.lng, radius: radius }
+      }
     };
+  }
+
+  function guardarDefinicoes(mostrarErro, aplicarAuto) {
+    var r = lerDefinicoesDoFormulario();
+    if (!r.settings) {
+      if (mostrarErro && r.erro) { toast(r.erro); }
+      return false;
+    }
+    state.settings = r.settings;
     persist();
-    aplicarAutoPicagem(false);
-    closeSheet('sheet-settings');
-    toast('Definições guardadas');
+    if (aplicarAuto) { aplicarAutoPicagem(false); }
+    return true;
   }
 
   // ---------------- eventos ----------------
@@ -2005,10 +2049,32 @@
       closeResumo();
       renderMonth();
     });
-    $('settings-close').addEventListener('click', function () { closeSheet('sheet-settings'); });
-    $('settings-save').addEventListener('click', saveSettings);
+    var settingsTimer = null;
+    $('settings-close').addEventListener('click', function () {
+      clearTimeout(settingsTimer);
+      if (guardarDefinicoes(true, false)) { closeSheet('sheet-settings'); }
+    });
     $('btn-backup').addEventListener('click', backup);
     $('btn-restore').addEventListener('click', restore);
+
+    // Definições numéricas gravam automaticamente; o botão Guardar deixou de
+    // ser necessário. O evento 'change' também mostra erros de validação.
+    var settingsFields = ['set-target', 'set-threshold', 'set-bonus', 'set-rate',
+      'set-folgaeur', 'set-diaria-pt', 'set-diaria-int', 'set-auto-radius'];
+    settingsFields.forEach(function (id) {
+      var el = $(id);
+      if (!el) { return; }
+      el.addEventListener('input', function () {
+        clearTimeout(settingsTimer);
+        settingsTimer = setTimeout(function () {
+          guardarDefinicoes(false, id === 'set-auto-radius');
+        }, 350);
+      });
+      el.addEventListener('change', function () {
+        clearTimeout(settingsTimer);
+        guardarDefinicoes(true, id === 'set-auto-radius');
+      });
+    });
 
     $('btn-export').addEventListener('click', function () {
       closeSheet('sheet-menu');
@@ -2084,6 +2150,7 @@
     // O GPS pode ter picado horas com a app fechada: recarrega o ficheiro.
     state = Store.normalise(Store.load());
     currentDay = C.todayKey();
+    if (currentTheme === 'auto') { applyTheme('auto'); }
     renderAll();
     if (liveMinutes() != null) { startTicker(); }
     sincronizarAlarmes();
@@ -2095,8 +2162,8 @@
     var now = new Date();
     view = { year: now.getFullYear(), month: now.getMonth() };
     $('about').textContent = window.__EXTRAS_PWA__
-      ? 'Ponto e Extras 6.0.4 · versão PWA · dados guardados neste dispositivo'
-      : 'Ponto e Extras 6.0.4 · dados guardados no telemóvel';
+      ? 'Ponto e Extras 6.0.5 · versão PWA · dados guardados neste dispositivo'
+      : 'Ponto e Extras 6.0.5 · dados guardados no telemóvel';
 
     applyTheme(settings().theme);
     markThemeSeg();
