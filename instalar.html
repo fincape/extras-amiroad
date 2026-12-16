@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Instalar — Ponto e Extras</title>
+<style>
+  :root {
+    --bg: #F6F1E7; --surface: #FFFDF8; --surface-2: #EFE7D8;
+    --line: #DDD2BE; --text: #1D1A16; --muted: #7D705D;
+    --primary: #8E6516; --primary-ink: #FFFDF8;
+    --shadow: 0 1px 2px rgba(60,46,20,.06), 0 12px 30px rgba(60,46,20,.09);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120F; --surface: #1C1916; --surface-2: #272118;
+      --line: #3A3125; --text: #F2EBDF; --muted: #A2947E;
+      --primary: #C9A227; --primary-ink: #1B1710;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 30px rgba(0,0,0,.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px 42px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+  .brand svg { width: 24px; height: 24px; fill: none; stroke: var(--primary); stroke-width: 1.8; }
+  .eyebrow { color: var(--primary); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; margin: 28px 0 6px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(29px, 8vw, 42px); line-height: 1.08; margin: 0 0 10px; }
+  .lead { color: var(--muted); margin: 0; font-size: 17px; max-width: 600px; }
+  .grid { display: grid; gap: 16px; margin-top: 26px; }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 21px 18px 20px; box-shadow: var(--shadow); }
+  .card.recommended { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(169,122,30,.18), var(--shadow); }
+  .badge { display: inline-block; background: var(--primary); color: var(--primary-ink); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 6px; font-size: 22px; font-family: Georgia, "Times New Roman", serif; }
+  .card p { margin: 0 0 12px; color: var(--muted); }
+  .card ul { margin: 0 0 17px; padding-left: 19px; color: var(--muted); font-size: 14px; }
+  .card li { margin: 4px 0; }
+  .btn { display: block; width: 100%; text-align: center; background: var(--primary); color: var(--primary-ink); text-decoration: none; border-radius: 13px; padding: 14px 16px; font-weight: 800; font-size: 16px; }
+  .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); margin-top: 9px; }
+  .small { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+  .split { display: grid; gap: 8px; }
+  .qr-section { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .qr-section h2 { font-family: Georgia, "Times New Roman", serif; font-size: 24px; margin: 0 0 4px; }
+  .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 15px; }
+  .qr-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px; text-align: center; box-shadow: var(--shadow); }
+  .qr-card img { display: block; width: 100%; max-width: 240px; height: auto; margin: 0 auto 8px; border-radius: 10px; background: #fff; }
+  .qr-card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .qr-card b { color: var(--text); }
+  .footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+  .footer a { color: inherit; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card, .btn { transition: transform .15s ease, box-shadow .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+    Ponto e Extras
+  </div>
+  <p class="eyebrow">Instalação</p>
+  <h1>Escolhe a versão para o teu telemóvel</h1>
+  <p class="lead">A mesma app em duas formas: versão web para iPhone, iPad e qualquer browser, ou app nativa Android com widget, GPS e alarmes.</p>
+
+  <div class="grid">
+    <section class="card" id="card-pwa">
+      <span class="badge" id="badge-pwa" hidden>Recomendado para este dispositivo</span>
+      <h2>iPhone, iPad ou browser</h2>
+      <p>Versão web (PWA). Não é preciso instalar nenhum ficheiro. Podes adicioná-la ao ecrã principal como uma app.</p>
+      <ul>
+        <li>Funciona offline depois da primeira utilização.</li>
+        <li>Recebe atualizações automaticamente.</li>
+        <li>Os dados ficam no teu dispositivo; a cópia no Google Drive é opcional.</li>
+      </ul>
+      <a class="btn" href="./">Abrir versão web</a>
+      <p class="small">No iPhone/iPad, abre no Safari e escolhe <b>Partilhar → Adicionar ao Ecrã Principal</b>. No Chrome do Android também podes instalar a versão web pelo menu.</p>
+    </section>
+
+    <section class="card" id="card-apk">
+      <span class="badge" id="badge-apk" hidden>Recomendado para este dispositivo</span>
+      <h2>Android (APK)</h2>
+      <p>App nativa para quem quer as funções que a versão web não tem.</p>
+      <ul>
+        <li>Widget no ecrã inicial e alarmes nativos.</li>
+        <li>Picagem automática por GPS.</li>
+        <li>Instalação e atualizações a partir do GitHub; instala por cima da versão anterior.</li>
+      </ul>
+      <a class="btn" href="https://github.com/fincape/ponto-e-extras-android/releases/latest">Descarregar APK</a>
+      <a class="btn secondary" href="./">Usar a versão web</a>
+      <p class="small">O Android pode pedir para permitir a instalação de fontes desconhecidas. O package é <code>pt.horasextra</code> e os dados mantêm-se nas atualizações.</p>
+    </section>
+  </div>
+
+  <section class="qr-section">
+    <h2>Partilhar por QR code</h2>
+    <p class="small">Mostra estes códigos a quem estiver ao teu lado.</p>
+    <div class="qr-grid">
+      <div class="qr-card">
+        <img src="icons/install-qr-pwa.png" alt="QR code para abrir a versão web no iPhone ou iPad">
+        <p><b>iPhone / iPad</b><br>versão web</p>
+      </div>
+      <div class="qr-card">
+        <img src="icons/install-qr-android.png" alt="QR code para descarregar o APK Android">
+        <p><b>Android</b><br>APK</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer">Ponto e Extras 6.0.5 · <a href="privacy.html">Privacidade</a></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ua = navigator.userAgent || '';
+  var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
+  function mark(cardId, badgeId) {
+    var card = document.getElementById(cardId);
+    var badge = document.getElementById(badgeId);
+    if (card) { card.classList.add('recommended'); }
+    if (badge) { badge.hidden = false; }
+  }
+  if (ios) { mark('card-pwa', 'badge-pwa'); }
+  else if (android) { mark('card-apk', 'badge-apk'); }
+})();
+</script>
+</body>
+</html>
