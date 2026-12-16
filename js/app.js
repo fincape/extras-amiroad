@@ -1830,8 +1830,8 @@
     var now = new Date();
     view = { year: now.getFullYear(), month: now.getMonth() };
     $('about').textContent = window.__EXTRAS_PWA__
-      ? 'Ponto e Extras 6.0.1 · versão PWA · dados guardados neste dispositivo'
-      : 'Ponto e Extras 6.0.1 · dados guardados no telemóvel';
+      ? 'Ponto e Extras 6.0.2 · versão PWA · dados guardados neste dispositivo'
+      : 'Ponto e Extras 6.0.2 · dados guardados no telemóvel';
 
     applyTheme(settings().theme);
     markThemeSeg();
