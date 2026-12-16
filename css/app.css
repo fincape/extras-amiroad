@@ -712,6 +712,21 @@ main > .btn-secondary.wide { height: 52px; font-size: 15px; }
 .field input:focus { border-color: var(--primary); outline: none; }
 .field input::placeholder { color: var(--muted); opacity: .7; }
 
+/* No iOS os inputs de hora têm uma largura mínima nativa e um valor
+   centrado próprio; sem isto transbordam para a coluna ao lado. */
+.field input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.field input[type="time"]::-webkit-date-and-time-value {
+  text-align: center;
+  margin: 0;
+}
+
 .field-row { display: flex; gap: 10px; }
 #times-fields { display: flex; flex-direction: column; gap: 12px; }
 #times-fields[hidden] { display: none; }
