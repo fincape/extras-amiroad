@@ -305,13 +305,20 @@
   }
 
   function findBackupFile() {
-    var q = "name='" + FILE_NAME + "' and trashed = false";
+    // A pasta appDataFolder é privada desta app. Em vez de depender de um nome
+    // fixo, escolhe a cópia válida mais recente (migra automaticamente cópias
+    // antigas que tenham sido criadas com outro nome).
     var url = 'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder'
-      + '&q=' + encodeURIComponent(q)
       + '&fields=' + encodeURIComponent('files(id,name,modifiedTime,appProperties)')
-      + '&pageSize=10';
+      + '&pageSize=100';
     return driveFetch(url, { method: 'GET' }).then(function (res) { return res.json(); })
-      .then(function (data) { return (data.files && data.files[0]) || null; });
+      .then(function (data) {
+        var files = (data.files || []).slice();
+        files.sort(function (a, b) {
+          return String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || ''));
+        });
+        return files[0] || null;
+      });
   }
 
   function createFile() {
