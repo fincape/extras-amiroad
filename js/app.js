@@ -1328,7 +1328,11 @@
         return;
       }
       applyImport(tsv);
-    }).catch(function () { /* cancelado */ });
+    }).catch(function (err) {
+      if (err && err.message !== 'cancelado') {
+        toast('Não foi possível ler o ficheiro: ' + (err.message || 'erro'));
+      }
+    });
   }
 
   function applyImport(tsv) {
@@ -1384,6 +1388,36 @@
     toast(n + ' dias importados de ' + C.MONTHS[view.month] + ' de ' + view.year);
   }
 
+  // Lê um File escolhido no browser. No iOS, ficheiros do Google Drive podem
+  // demorar a chegar; arrayBuffer é o caminho mais direto (com fallback).
+  function readPickedFile(f) {
+    return new Promise(function (resolve, reject) {
+      function viaReader() {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var s = String(reader.result || '');
+          resolve(s.slice(s.indexOf(',') + 1));
+        };
+        reader.onerror = function () { reject(reader.error || new Error('leitura falhou')); };
+        try { reader.readAsDataURL(f); } catch (e) { reject(e); }
+      }
+      if (typeof f.arrayBuffer === 'function') {
+        f.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          if (!bytes.length) { resolve(''); return; }
+          var bin = '';
+          var CH = 0x8000;
+          for (var i = 0; i < bytes.length; i += CH) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+          }
+          resolve(btoa(bin));
+        }).catch(function () { viaReader(); });
+      } else {
+        viaReader();
+      }
+    });
+  }
+
   function pickFile() {
     return new Promise(function (resolve, reject) {
       var b = bridge();
@@ -1396,18 +1430,33 @@
       }
       var input = document.createElement('input');
       input.type = 'file';
-      input.accept = '.xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json';
+      // Sem 'accept': no iOS restringe o seletor e alguns fornecedores
+      // (Google Drive) não devolvem o ficheiro. Validamos depois.
+      input.style.position = 'fixed';
+      input.style.left = '-9999px';
+      input.style.opacity = '0';
+      input.setAttribute('aria-hidden', 'true');
+      function cleanupInput() {
+        setTimeout(function () {
+          try { if (input.parentNode) { input.parentNode.removeChild(input); } } catch (e) { /* ignorar */ }
+        }, 1000);
+      }
       input.onchange = function () {
         var f = input.files && input.files[0];
-        if (!f) { reject(new Error('cancelado')); return; }
-        var reader = new FileReader();
-        reader.onload = function () {
-          var s = String(reader.result);
-          resolve({ name: f.name, base64: s.slice(s.indexOf(',') + 1) });
-        };
-        reader.onerror = function () { reject(reader.error); };
-        reader.readAsDataURL(f);
+        if (!f) { cleanupInput(); reject(new Error('cancelado')); return; }
+        readPickedFile(f).then(function (b64) {
+          cleanupInput();
+          if (!b64) { reject(new Error('ficheiro vazio')); return; }
+          resolve({ name: f.name, base64: b64 });
+        }).catch(function (err) {
+          cleanupInput();
+          reject(err || new Error('leitura falhou'));
+        });
       };
+      document.body.appendChild(input);
+      setTimeout(function () {
+        try { if (input.parentNode) { input.parentNode.removeChild(input); } } catch (e) { /* ignorar */ }
+      }, 120000);
       input.click();
     });
   }
@@ -1428,7 +1477,11 @@
       }
 
       toast('Folha da empresa: ' + file.name);
-    }).catch(function () { /* cancelado */ });
+    }).catch(function (err) {
+      if (err && err.message !== 'cancelado') {
+        toast('Não foi possível ler a folha: ' + (err.message || 'erro'));
+      }
+    });
   }
 
   function renderTemplate() {

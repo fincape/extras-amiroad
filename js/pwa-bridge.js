@@ -133,6 +133,10 @@
     if (auto) { auto.hidden = true; }
     var note = document.getElementById('pwa-note');
     if (note) { note.hidden = false; }
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent || '')
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var iosHint = document.getElementById('ios-files-hint');
+    if (iosHint && ios) { iosHint.hidden = false; }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hideAndroidOnly);
