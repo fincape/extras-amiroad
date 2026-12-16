@@ -4,8 +4,13 @@
 
   var C = window.HorasCore;
   var Store = window.HorasStore;
+  var Drive = window.HorasDrive || null;
   var state = Store.load();
   var recuperadoAuto = false;
+  var drivePendingJson = null;
+  var driveTimer = null;
+  var driveUploading = false;
+  var driveSuppressUpload = false;
 
   var view = { year: 0, month: 0 };
   var editing = null;
@@ -1554,6 +1559,206 @@
     });
   }
 
+  // ---------------- cópia automática no Google Drive ----------------
+  function driveConfigured() {
+    return !!(Drive && typeof Drive.configured === 'function' && Drive.configured());
+  }
+
+  function driveStatusText(st) {
+    if (!st || !st.configured) { return ''; }
+    if (!st.gisReady && navigator.onLine) { return 'A carregar o login da Google…'; }
+    if (!st.gisReady) { return 'Sem ligação para ligar o Google Drive.'; }
+    if (!st.enabled) {
+      return 'Não ligado. Liga o Google Drive para guardar uma cópia automática na tua conta.';
+    }
+    if (st.busy) { return 'A guardar cópia no Google Drive…'; }
+    if (!st.authorized) { return 'Sessão Google expirada. Toca em Reconectar Google Drive.'; }
+    if (st.error) { return 'Cópia automática ligada, mas a última tentativa falhou: ' + st.error; }
+    if (st.lastSync) {
+      return 'Ligado. Última cópia enviada: ' + new Date(st.lastSync).toLocaleString('pt-PT') + '.';
+    }
+    return 'Ligado. Ainda não foi enviada nenhuma cópia.';
+  }
+
+  function updateDriveUI() {
+    var sec = $('drive-section');
+    if (!sec) { return; }
+    if (!driveConfigured()) { sec.hidden = true; return; }
+    sec.hidden = false;
+    var st = Drive.getStatus();
+    var stEl = $('drive-status');
+    if (stEl) { stEl.textContent = driveStatusText(st); }
+    var conn = $('btn-drive-connect');
+    var sync = $('btn-drive-sync');
+    if (conn) {
+      conn.hidden = !!st.authorized;
+      conn.textContent = st.enabled ? 'Reconectar Google Drive' : 'Ligar Google Drive';
+      conn.disabled = !st.gisReady;
+    }
+    if (sync) {
+      sync.hidden = !st.authorized;
+      sync.disabled = !!st.busy;
+    }
+  }
+
+  function driveScheduleUpload(delay) {
+    if (!driveConfigured() || driveSuppressUpload) { return; }
+    if (!Drive.getStatus().enabled) { return; }
+    clearTimeout(driveTimer);
+    driveTimer = setTimeout(driveUploadPending, (delay == null) ? 2500 : delay);
+  }
+
+  function driveUploadPending() {
+    if (!driveConfigured() || driveUploading || !drivePendingJson) { return; }
+    if (!navigator.onLine) { return; }
+    var json = drivePendingJson;
+    drivePendingJson = null;
+    driveUploading = true;
+    Drive.uploadBackup(json).then(function () {
+      driveUploading = false;
+      updateDriveUI();
+      if (drivePendingJson) { driveScheduleUpload(500); }
+    }).catch(function () {
+      driveUploading = false;
+      if (!drivePendingJson) { drivePendingJson = json; }
+      updateDriveUI();
+    });
+  }
+
+  function driveUploadCurrent() {
+    if (!driveConfigured() || !Drive.getStatus().enabled) { return Promise.resolve(); }
+    if (!Store.hasUserData(state)) { return Promise.resolve(); }
+    var json = JSON.stringify(state);
+    drivePendingJson = json;
+    clearTimeout(driveTimer);
+    return Drive.uploadBackup(json).then(function () {
+      drivePendingJson = null;
+      updateDriveUI();
+    }).catch(function (err) {
+      updateDriveUI();
+      throw err;
+    });
+  }
+
+  function driveRestoreIfEmpty() {
+    if (!driveConfigured() || !Drive.getStatus().enabled) { return Promise.resolve(false); }
+    if (Store.hasUserData(state)) { return Promise.resolve(false); }
+    return Drive.downloadBackup().then(function (res) {
+      if (!res || !res.text) { return false; }
+      if (Store.hasUserData(state)) { return false; }
+      var remote;
+      try { remote = JSON.parse(res.text); } catch (e) { return false; }
+      remote = Store.normalise(remote);
+      if (!Store.hasUserData(remote)) { return false; }
+      driveSuppressUpload = true;
+      state = remote;
+      try {
+        Store.save(state);
+      } finally {
+        driveSuppressUpload = false;
+      }
+      renderAll();
+      renderTemplate();
+      applyTheme(settings().theme);
+      toast('Dados restaurados do Google Drive.');
+      return true;
+    }).catch(function () {
+      updateDriveUI();
+      return false;
+    });
+  }
+
+  function driveOnStateSaved(json) {
+    if (!driveConfigured() || driveSuppressUpload) { return; }
+    if (!Drive.getStatus().enabled) { return; }
+    // Nunca substituir a cópia na nuvem por um estado local vazio.
+    if (!Store.hasUserData(state)) { return; }
+    drivePendingJson = json;
+    driveScheduleUpload(2500);
+  }
+
+  function driveSyncAfterToken() {
+    if (!Store.hasUserData(state)) { return driveRestoreIfEmpty(); }
+    return driveUploadCurrent().catch(function () { /* estado mostra o erro */ });
+  }
+
+  function driveConnectFromUser() {
+    if (!driveConfigured()) { return; }
+    Drive.connect().then(function () {
+      updateDriveUI();
+      if (!Store.hasUserData(state)) {
+        return driveRestoreIfEmpty().then(function (restored) {
+          if (restored && !$('sheet-settings').hidden) { closeSheet('sheet-settings'); }
+          updateDriveUI();
+        });
+      }
+      return driveUploadCurrent().catch(function () { updateDriveUI(); });
+    }).catch(function (err) {
+      toast(err && err.message ? err.message : 'Não foi possível ligar o Google Drive.');
+      updateDriveUI();
+    });
+  }
+
+  function driveSyncFromUser() {
+    if (!driveConfigured()) { return; }
+    if (!Drive.getStatus().enabled) { driveConnectFromUser(); return; }
+    if (!Store.hasUserData(state)) {
+      driveRestoreIfEmpty().then(function () { updateDriveUI(); });
+      return;
+    }
+    driveUploadCurrent().catch(function () { updateDriveUI(); });
+  }
+
+  function setupDrive() {
+    if (!Drive) { return; }
+    Drive.init(window.EXTRAS_GOOGLE_CLIENT_ID || '');
+    if (!driveConfigured()) { updateDriveUI(); return; }
+    Drive.onStatus(function () { updateDriveUI(); });
+    Store.onSave(driveOnStateSaved);
+    var conn = $('btn-drive-connect');
+    var sync = $('btn-drive-sync');
+    if (conn) { conn.addEventListener('click', driveConnectFromUser); }
+    if (sync) { sync.addEventListener('click', driveSyncFromUser); }
+    updateDriveUI();
+    var st = Drive.getStatus();
+    if (st.enabled && navigator.onLine) {
+      Drive.ensureToken(false).then(driveSyncAfterToken).then(function () {
+        updateDriveUI();
+      }).catch(function () { updateDriveUI(); });
+      if (!Drive.gisReady()) {
+        setTimeout(function () {
+          var now = Drive.getStatus();
+          if (now.enabled && !now.authorized && Drive.gisReady()) {
+            Drive.ensureToken(false).then(driveSyncAfterToken).then(function () {
+              updateDriveUI();
+            }).catch(function () { updateDriveUI(); });
+          }
+        }, 4000);
+      }
+    }
+    window.addEventListener('online', function () {
+      if (!driveConfigured() || !Drive.getStatus().enabled) { return; }
+      if (!Drive.getStatus().authorized) {
+        Drive.ensureToken(false).then(driveSyncAfterToken).catch(function () {});
+      } else if (!Store.hasUserData(state)) {
+        driveRestoreIfEmpty();
+      } else {
+        driveScheduleUpload(500);
+      }
+      updateDriveUI();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { return; }
+      if (!driveConfigured() || !Drive.getStatus().enabled) { return; }
+      if (!Drive.getStatus().authorized) {
+        Drive.ensureToken(false).then(driveSyncAfterToken).catch(function () {});
+      } else if (drivePendingJson) {
+        driveScheduleUpload(0);
+      }
+      updateDriveUI();
+    });
+  }
+
   // ---------------- picagem automática por GPS ----------------
   function autoPicagemCfg() {
     var cfg = (state.settings && state.settings.autoPunch) || {};
@@ -1656,6 +1861,7 @@
     }
     aplicarAutoPicagem(true);
     renderTemplate();
+    updateDriveUI();
     showSheet('sheet-settings');
   }
 
@@ -1921,6 +2127,7 @@
       }
       init();
       if (recuperadoAuto) { toast('Dados recuperados automaticamente.'); }
+      setupDrive();
     });
   }
 

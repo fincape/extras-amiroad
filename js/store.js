@@ -14,6 +14,7 @@
   var SNAP = 'snapshots';
   var MAX_SNAPSHOTS = 30;
   var dbPromise = null;
+  var saveListeners = [];
 
   function bridge() {
     return (typeof root.AndroidHost !== 'undefined' && root.AndroidHost) ? root.AndroidHost : null;
@@ -94,6 +95,11 @@
   var Store = {
     emptyState: emptyState,
     normalise: normalise,
+    hasUserData: hasUserData,
+
+    onSave: function (fn) {
+      if (typeof fn === 'function') { saveListeners.push(fn); }
+    },
 
     isNative: function () { return !!bridge(); },
     bridge: bridge,
@@ -131,6 +137,9 @@
       openDb().then(function (db) {
         if (db) { snapshot(db, json, ts); }
       }).catch(function () { /* sem cópia IndexedDB */ });
+      for (var i = 0; i < saveListeners.length; i++) {
+        try { saveListeners[i](json); } catch (e) { /* não estragar a gravação */ }
+      }
       return ok;
     },
 

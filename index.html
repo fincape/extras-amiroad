@@ -255,8 +255,17 @@
 
     <h3>Cópias de segurança</h3>
     <p><b>Manual:</b> Definições → <i>Guardar cópia</i> / <i>Restaurar
-    cópia</i>. No iPhone não há cópias automáticas. Sem cópia, os dados
-    perdem-se se limpares os dados do site ou desinstalares a app.</p>
+    cópia</i>. Os dados são também gravados automaticamente no dispositivo.
+    Sem cópia externa, perdem-se se limpares os dados do site ou
+    desinstalares a app.</p>
+
+    <h3>Cópia automática no Google Drive</h3>
+    <p>Nas Definições há <b>Ligar Google Drive</b>. É preciso autorizar uma
+    vez, com a conta Google de cada pessoa; a cópia fica numa pasta privada
+    da app nesse Drive. Depois disso, cada alteração é enviada
+    automaticamente. Ao reinstalar ou limpar os dados do iPhone, basta voltar
+    a ligar o Google Drive e a app restaura os dados. Se o Google pedir para
+    confirmar de novo, aparece <b>Reconectar Google Drive</b>.</p>
 
     <h3>Novidades</h3>
     <ul class="novidades">
@@ -563,6 +572,17 @@
     <p class="hint" id="auto-hint"></p>
     </div>
 
+    <div id="drive-section" hidden>
+      <h3 class="settings-group">Cópia automática no Google Drive</h3>
+      <p class="hint" id="drive-status"></p>
+      <div class="field-actions">
+        <button id="btn-drive-connect" class="btn-ghost" type="button">Ligar Google Drive</button>
+        <button id="btn-drive-sync" class="btn-ghost" type="button" hidden>Sincronizar agora</button>
+      </div>
+      <p class="hint">A cópia fica numa pasta privada da app no teu Google Drive
+      (a app não vê os outros ficheiros). Cada pessoa usa a sua conta.</p>
+    </div>
+
     <h3 class="settings-group">Cópias de segurança</h3>
     <div class="field-actions">
       <button id="btn-backup" class="btn-ghost" type="button">Guardar cópia</button>
@@ -585,6 +605,8 @@
 <script src="js/vendor/fflate.js"></script>
 <script src="js/excel.js"></script>
 <script src="js/pwa-bridge.js"></script>
+<script src="js/drive-config.js"></script>
+<script src="js/drive.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
