@@ -142,7 +142,20 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function (e) {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        // Quando a app volta a primeiro plano (ou recupera rede), procurar
+        // uma versão nova do service worker. Assim o ícone do Ecrã Principal
+        // também atualiza, sem ser preciso abrir no Safari.
+        function procurarAtualizacao() {
+          if (!navigator.onLine) { return; }
+          try { reg.update(); } catch (e) { /* ignorar */ }
+        }
+        procurarAtualizacao();
+        window.addEventListener('online', procurarAtualizacao);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { procurarAtualizacao(); }
+        });
+      }).catch(function (e) {
         // Sem HTTPS (ou em alguns WebViews) fica simplesmente sem offline.
         if (window.console) { console.warn('Service worker:', e); }
       });

@@ -1,7 +1,7 @@
 /* Service worker — guarda a shell para funcionar offline.
  * Estratégia network-first: com rede usa sempre a versão mais recente
  * (e atualiza a cache); sem rede responde da cache. */
-var CACHE = 'extras-pwa-v2';
+var CACHE = 'extras-pwa-v3';
 var ASSETS = [
   './',
   'index.html',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) { return; }
   event.respondWith(
-    fetch(req).then(function (resp) {
+    fetch(req, { cache: 'no-cache' }).then(function (resp) {
       if (resp && resp.ok) {
         var copy = resp.clone();
         caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
