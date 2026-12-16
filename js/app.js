@@ -2162,8 +2162,8 @@
     var now = new Date();
     view = { year: now.getFullYear(), month: now.getMonth() };
     $('about').textContent = window.__EXTRAS_PWA__
-      ? 'Ponto e Extras 6.0.5 · versão PWA · dados guardados neste dispositivo'
-      : 'Ponto e Extras 6.0.5 · dados guardados no telemóvel';
+      ? 'Ponto e Extras 6.0.6 · versão PWA · dados guardados neste dispositivo'
+      : 'Ponto e Extras 6.0.6 · dados guardados no telemóvel';
 
     applyTheme(settings().theme);
     markThemeSeg();
