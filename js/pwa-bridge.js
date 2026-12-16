@@ -144,6 +144,16 @@
     hideAndroidOnly();
   }
 
+  if (window.HorasStore && typeof window.HorasStore.persistStorage === 'function') {
+    // Pede armazenamento persistente; em PWAs instaladas o iOS costuma conceder.
+    // Também se volta a tentar no primeiro toque (alguns browsers exigem gesto).
+    window.addEventListener('load', function () { window.HorasStore.persistStorage(); });
+    document.addEventListener('pointerdown', function once() {
+      document.removeEventListener('pointerdown', once);
+      window.HorasStore.persistStorage();
+    });
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').then(function (reg) {

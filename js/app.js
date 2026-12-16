@@ -5,6 +5,7 @@
   var C = window.HorasCore;
   var Store = window.HorasStore;
   var state = Store.load();
+  var recuperadoAuto = false;
 
   var view = { year: 0, month: 0 };
   var editing = null;
@@ -1646,7 +1647,7 @@
         try { info = JSON.parse(b.backupInfo()).ultima || ''; } catch (e) { info = ''; }
       }
       if (window.__EXTRAS_PWA__) {
-        bh.textContent = 'Cópia manual: usa Guardar cópia. No iPhone não há cópias automáticas.';
+        bh.textContent = 'Os dados são gravados automaticamente. Usa Guardar cópia para os salvaguardar fora do iPhone.';
       } else {
         bh.textContent = info
           ? 'Cópia automática: última em ' + info + ' (Downloads/Horas Extra/backups).'
@@ -1850,11 +1851,16 @@
     });
 
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) {
-        currentDay = C.todayKey();
-        renderAll();
+      if (document.hidden) {
+        // Grava mais uma vez ao sair para segundo plano; o autosave já é
+        // feito a cada alteração, isto é só uma salvaguarda extra.
+        Store.save(state);
+        return;
       }
+      currentDay = C.todayKey();
+      renderAll();
     });
+    window.addEventListener('pagehide', function () { Store.save(state); });
   }
 
   function arrayFrom(list) { return Array.prototype.slice.call(list); }
@@ -1903,11 +1909,24 @@
     if (liveMinutes() != null) { startTicker(); }
     sincronizarAlarmes();
     aplicarAutoPicagem(true);
+    // Fica logo uma cópia automática local deste estado (IndexedDB).
+    Store.save(state);
+  }
+
+  function arrancar() {
+    Store.recover(function (backup) {
+      if (backup) {
+        state = Store.normalise(backup);
+        recuperadoAuto = true;
+      }
+      init();
+      if (recuperadoAuto) { toast('Dados recuperados automaticamente.'); }
+    });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', arrancar);
   } else {
-    init();
+    arrancar();
   }
 })();
