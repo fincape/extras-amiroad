@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Instalar — Ponto e Extras">
+<meta property="og:description" content="Versão web para iPhone, iPad e browser, ou APK para Android.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fincape.github.io/ponto-e-extras/instalar.html">
+<meta property="og:image" content="https://fincape.github.io/ponto-e-extras/icons/icon-512.png">
 <title>Instalar — Ponto e Extras</title>
 <style>
   :root {
@@ -29,6 +34,9 @@
   .eyebrow { color: var(--primary); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; margin: 28px 0 6px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(29px, 8vw, 42px); line-height: 1.08; margin: 0 0 10px; }
   .lead { color: var(--muted); margin: 0; font-size: 17px; max-width: 600px; }
+  .banner { margin: 18px 0 0; padding: 13px 14px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--primary); color: var(--text); font-size: 14px; }
+  .banner b { color: var(--primary); }
   .grid { display: grid; gap: 16px; margin-top: 26px; }
   .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 21px 18px 20px; box-shadow: var(--shadow); }
   .card.recommended { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(169,122,30,.18), var(--shadow); }
@@ -65,6 +73,9 @@
   <p class="eyebrow">Instalação</p>
   <h1>Escolhe a versão para o teu telemóvel</h1>
   <p class="lead">A mesma app em duas formas: versão web para iPhone, iPad e qualquer browser, ou app nativa Android com widget, GPS e alarmes.</p>
+  <div class="banner" id="inapp-banner" hidden>
+    <b>Estás a ver esta página dentro de outra app.</b> Para instalar, abre-a no teu browser: toca no menu (⋮) e escolhe <b>Abrir no browser</b> / <b>Abrir no Chrome</b>. No iPhone, escolhe <b>Abrir no Safari</b>.
+  </div>
 
   <div class="grid">
     <section class="card" id="card-pwa">
@@ -87,10 +98,10 @@
       <ul>
         <li>Widget no ecrã inicial e alarmes nativos.</li>
         <li>Picagem automática por GPS.</li>
-        <li>Instalação e atualizações a partir do GitHub; instala por cima da versão anterior.</li>
+        <li>Download direto nesta página; as versões novas são publicadas no GitHub e a app avisa quando existe uma.</li>
         <li>Avisa quando é publicada uma versão mais recente.</li>
       </ul>
-      <a class="btn" href="https://github.com/fincape/ponto-e-extras-android/releases/latest">Descarregar APK</a>
+      <a class="btn" href="https://fincape.github.io/ponto-e-extras/downloads/PontoEExtras.apk" download="PontoEExtras.apk">Descarregar APK</a>
       <a class="btn secondary" href="./">Usar a versão web</a>
       <p class="small">O Android pode pedir para permitir a instalação de fontes desconhecidas. O package é <code>pt.horasextra</code> e os dados mantêm-se nas atualizações.</p>
     </section>
@@ -105,7 +116,7 @@
         <p><b>iPhone / iPad</b><br>versão web</p>
       </div>
       <div class="qr-card">
-        <img src="icons/install-qr-android.png" alt="QR code para descarregar o APK Android">
+        <img src="icons/install-qr-android.png" alt="QR code para descarregar diretamente o APK Android">
         <p><b>Android</b><br>APK</p>
       </div>
     </div>
@@ -119,6 +130,11 @@
   var ua = navigator.userAgent || '';
   var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
+  var inApp = /(WhatsApp|FBAN|FBAV|Instagram|MicroMessenger|Line\/|Twitter|TikTok|Snapchat|LinkedInApp)/i.test(ua);
+  if (inApp) {
+    var banner = document.getElementById('inapp-banner');
+    if (banner) { banner.hidden = false; }
+  }
   function mark(cardId, badgeId) {
     var card = document.getElementById(cardId);
     var badge = document.getElementById(badgeId);

@@ -8,3 +8,4 @@ Versão web (PWA) da app Ponto e Extras, baseada na versão Android 6.0.6.
 - Cópia automática opcional no Google Drive (Definições → **Ligar Google Drive**).
 - Versão Android: [código](https://github.com/fincape/ponto-e-extras-android) · [APK](https://github.com/fincape/ponto-e-extras-android/releases/latest)
 - Instalar/partilhar: https://fincape.github.io/ponto-e-extras/instalar.html
+- APK Android (download direto): https://fincape.github.io/ponto-e-extras/downloads/PontoEExtras.apk
