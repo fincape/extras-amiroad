@@ -1,7 +1,7 @@
 /* Service worker — guarda a shell para funcionar offline.
  * Estratégia network-first: com rede usa sempre a versão mais recente
  * (e atualiza a cache); sem rede responde da cache. */
-var CACHE = 'extras-pwa-v8';
+var CACHE = 'extras-pwa-v9';
 var ASSETS = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ var ASSETS = [
   'js/drive-config.js',
   'js/drive.js',
   'js/pwa-bridge.js',
+  'privacy.html',
   'js/vendor/fflate.js',
   'icons/icon.svg',
   'icons/icon-192.png',
