@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Extras">
+<title>Ponto e Extras</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+      <h1>Ponto e Extras</h1>
+      <span class="build-tag">4.9</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-export" class="icon-btn" type="button" aria-label="Ações Excel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="4" width="16.8" height="16" rx="2.6"/><path d="M8.8 9l6.4 6M15.2 9l-6.4 6"/></svg>
+      </button>
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <button id="alert-open" class="alert" type="button" hidden></button>
+
+    <section class="card punch" aria-labelledby="today-heading">
+      <div class="punch-head">
+        <div class="punch-when">
+          <p class="eyebrow" id="today-label">Hoje</p>
+          <h2 id="today-heading">Sem picagem</h2>
+        </div>
+        <div class="punch-figures" id="today-figures" hidden>
+          <div><small>Entrada</small><b id="today-in">—</b></div>
+          <div><small>Saída</small><b id="today-out">—</b></div>
+        </div>
+      </div>
+
+      <div class="live" id="live" hidden>
+        <span class="live-value" id="live-value">0h00</span>
+        <span class="live-hint" id="live-hint"></span>
+      </div>
+
+      <button id="btn-punch" class="btn-primary punch-btn" type="button">Picar entrada</button>
+      <button id="btn-edit-today" class="btn-secondary wide" type="button" hidden>Corrigir horas de hoje</button>
+
+      <label class="field tips-today">
+        <span>Tips de hoje</span>
+        <div class="tips-line">
+          <div class="tips-box">
+            <b>€</b>
+            <input type="number" id="today-tips" min="0" step="0.5" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="tips-box">
+            <b>$</b>
+            <input type="number" id="today-tips-usd" min="0" step="0.5" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+      </label>
+    </section>
+
+    <section class="card month" aria-labelledby="month-heading">
+      <div class="month-head">
+        <h2 id="month-heading">novembro 2026</h2>
+        <div class="month-nav">
+          <button id="prev-month" class="icon-btn sm" type="button" aria-label="Mês anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button id="next-month" class="icon-btn sm" type="button" aria-label="Mês seguinte">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat is-extra">
+          <b id="st-extra">0h00</b>
+          <small>Extraordinárias</small>
+        </div>
+        <div class="stat is-bonus">
+          <b id="st-bonus-days">0</b>
+          <small>Nº jantares</small>
+        </div>
+        <div class="stat">
+          <b id="st-off">0</b>
+          <small>Folgas gozadas</small>
+        </div>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>
+      </div>
+      <div class="grid" id="cal-grid" role="grid" aria-label="Calendário do mês"></div>
+
+      <div class="legend">
+        <span><i class="dot work"></i>Trabalho</span>
+        <span><i class="dot extra"></i>Extra</span>
+        <span><i class="dot bonus"></i>Jantar</span>
+        <span><i class="dot feriado"></i>Feriado</span>
+        <span><i class="dot none"></i>Folga</span>
+      </div>
+    </section>
+
+    <section class="card quins" aria-label="Valores por quinzena">
+      <div class="q">
+        <span class="q-label" id="q1-label">1.ª quinzena</span>
+        <b id="q1-total">0,00 €</b>
+        <small id="q1-detail">—</small>
+      </div>
+      <div class="q">
+        <span class="q-label" id="q2-label">2.ª quinzena</span>
+        <b id="q2-total">0,00 €</b>
+        <small id="q2-detail">—</small>
+      </div>
+      <p class="tips-mes" id="tips-mes">Tips do mês: —</p>
+      <p class="tips-mes diarias-mes" id="diarias-mes">Diárias: —</p>
+    </section>
+
+  </main>
+</div>
+
+<div class="page" id="page-ajuda" hidden>
+  <div class="page-head">
+    <button id="ajuda-back" class="icon-btn sm" type="button" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h2>Instruções</h2>
+  </div>
+
+  <div class="help">
+    <p id="pwa-note" hidden><b>Versão iPhone (PWA):</b> as funções de Excel
+    (preencher a folha da empresa e importar) funcionam; a picagem automática
+    por GPS, o widget e os avisos do sistema são exclusivos da app Android.</p>
+
+    <h3>O que é</h3>
+    <p>App para registar as horas extraordinárias, as tips e as diárias, e para
+    preencher a folha de Excel da empresa. Funciona offline e os dados ficam só
+    no telemóvel.</p>
+
+    <h3>Uso diário</h3>
+    <ul>
+      <li><b>Picar entrada</b> ao sair da empresa e <b>picar saída</b> ao voltar.
+      O tempo conta ao vivo.</li>
+      <li>Um dia sem picagem fica <b>sem registo</b> e não conta horas.</li>
+      <li><b>Folga</b> só quando a marcas: abre o dia e escolhe Folga.</li>
+      <li>Toca num dia para corrigir horas, marcar férias ou baixa. Os
+      <b>feriados</b> são assinalados pelo calendário — não é preciso marcá-los.</li>
+      <li><b>Sem tempo para refeição</b> conta mais uma hora de trabalho nesse dia.</li>
+      <li><b>Tips</b> (€ e/ou $) preenchem-se no cartão de hoje ou no editor de
+      qualquer dia; a <b>Diária</b> escolhe-se no editor do dia.</li>
+      <li>Com a <b>picagem automática</b> ligada, o GPS pica sozinho ao sair e
+      ao voltar ao trabalho.</li>
+      <li>O <b>widget</b> no ecrã inicial pica a entrada/saída num toque, sem
+      abrir a app.</li>
+    </ul>
+
+    <h3>Regras</h3>
+    <ul>
+      <li>Dia normal: <b>9 horas</b> de presença.</li>
+      <li>Extra: o que passar das 9 horas, <b>arredondado à meia hora</b>.</li>
+      <li>Jantar: <b>12,50 €</b> quando o extra chega a <b>3h30</b>.</li>
+      <li>Hora extra: <b>8,00 €</b>.</li>
+      <li>Folgas: o potencial do mês vem da <b>folha Excel desse mês</b>, quando
+      há uma carregada. Sem folha, vale a regra da empresa: <b>8 folgas base +
+      feriados</b> do mês (os feriados ao fim de semana também contam).
+      Descontam-se as folgas gozadas. Cada uma vale <b>80 €</b>.</li>
+      <li>Diárias: <b>50 €</b> em Portugal, <b>70 €</b> no estrangeiro.</li>
+    </ul>
+    <p>Todos estes valores podem ser mudados em Definições. Os dias já
+    registados <b>guarda o preço da altura</b> — mudar os valores não altera o
+    passado.</p>
+
+    <h3>Quinzenas e resumo</h3>
+    <p>Sob o calendário há dois cartões: a <b>1.ª quinzena</b> soma horas e
+    jantares; a <b>2.ª</b> soma horas, jantares e folgas não gozadas. As tips
+    aparecem à parte (no detalhe e em «Tips do mês») e <b>não</b> entram no
+    valor dos cartões; as diárias têm um campo próprio.</p>
+    <p>O ícone de barras, no topo, mostra o <b>total até à data</b> e o valor de
+    cada mês. Tocar num mês abre-o no calendário.</p>
+
+    <h3>Menu e organização</h3>
+    <p>No topo há dois botões: o do <b>Excel</b> (abre as Ações Excel) e o
+    <b>⋯</b> com o <b>Resumo mensal</b>, as <b>Instruções</b> e as
+    <b>Definições</b>. No editor do dia os campos
+    estão em secções que abrem e fecham: <b>Horas</b>, <b>Tips e diárias</b>,
+    <b>Despesas e cobrança</b> e <b>Nota</b> — com um resumo numa linha para
+    veres o que lá está sem abrir.</p>
+
+    <h3>Ações Excel</h3>
+    <ul>
+      <li><b>Escolher…</b> — indica a folha da empresa desse mês.</li>
+      <li><b>Preencher folha da empresa</b> — o ficheiro sai com o mesmo nome;
+      escolhe onde o guardar ou enviar (Ficheiros, Drive, mail…).</li>
+      <li><b>Importar</b> — traz um mês já preenchido para a app.</li>
+    </ul>
+    <p>Os feriados e as fórmulas da folha ficam intactos; os totais recalculam
+    ao abrir no Excel. Tips e diárias <b>não</b> vão para a folha.</p>
+
+    <h3>Picagem automática (GPS) — só Android</h3>
+    <p>Definições → <b>Picagem automática (GPS)</b> → <b>Ligada</b>. Com o
+    telemóvel no trabalho, toca <b>«Usar a minha localização»</b> para guardar o
+    ponto; o raio (metros) pode ser ajustado. A partir daí:</p>
+    <ul>
+      <li>Sais do raio → pica a <b>entrada</b>.</li>
+      <li>Voltas ao raio com o turno aberto → a app <b>pergunta</b> se já
+      terminaste a jornada. <b>Terminar jornada</b> pica a saída com a hora a
+      que chegaste; <b>Ainda a trabalhar</b> não pica nada (troca de carro).</li>
+      <li>Só existe uma localização de cada vez: quando mudares de garagem,
+      voltas a tocar em «Usar a minha localização» no sítio novo.</li>
+      <li>Depois de reiniciar o telemóvel, abre a app uma vez para o serviço
+      voltar.</li>
+    </ul>
+
+    <h3>Widget — só Android</h3>
+    <p>Mantém premido no ecrã inicial → <b>Widgets</b> → <b>Ponto e Extras</b>.
+    Mostra o <b>contador decrescente até às 9 horas</b> (depois «+0h20» se já
+    passou) e, por baixo, a <b>hora de saída prevista</b> — a entrada + 9 horas.
+    Pica a entrada/saída num toque. Atualiza-se quando picas pela app, pelo GPS
+    ou pelo widget, e de 30 em 30 minutos sozinho.</p>
+
+    <h3>Avisos — só Android</h3>
+    <p>Enquanto o dia está aberto, o Android avisa a cada hora extra, quando
+    chegas ao jantar e às <b>12 horas de presença</b> (para não esquecer a
+    saída). São alarmes do sistema: funcionam com a app fechada e voltam
+    sozinhos depois de reiniciar o telemóvel. Se atrasarem, põe a app «sem
+    restrições» nas definições de bateria.</p>
+
+    <h3>Despesas e cobranças</h3>
+    <p>No editor de cada dia há uma só caixa <b>Despesas (€)</b> — tudo o que
+    saiu do bolso e é <b>a pagar pelo escritório</b> (portagens, parques, etc.).
+    Fica guardado no dia e não entra no valor a receber nem na folha da
+    empresa: é para acertar contas.</p>
+    <p>Na mesma linha, <b>Cobrança</b> regista como o cliente pagou —
+    <b>Dinheiro</b>, <b>Multibanco</b>, <b>Link</b> ou <b>Misto</b> — o
+    <b>valor cobrado</b> e a <b>referência do serviço</b> (o campo aparece
+    assim que há cobrança). Fica guardado no dia, para responder ao escritório
+    quando, dias depois, perguntam se cobraste e como.</p>
+
+    <h3>Cópias de segurança</h3>
+    <p><b>Manual:</b> Definições → <i>Guardar cópia</i> / <i>Restaurar
+    cópia</i>. No iPhone não há cópias automáticas. Sem cópia, os dados
+    perdem-se se limpares os dados do site ou desinstalares a app.</p>
+
+    <h3>Novidades</h3>
+    <ul class="novidades">
+      <li><b>6.0</b> — grande atualização: picagem automática por GPS, widget
+      com contador das 9h, despesas e cobranças com referência do serviço,
+      interface reorganizada, notificações fiéis e folgas pela folha da
+      empresa.</li>
+      <li><b>4.4</b> — turno a atravessar a meia-noite; tips fora do valor das
+      quinzenas.</li>
+      <li><b>3.9</b> — preços congelados por dia (mudar valores não altera o
+      passado).</li>
+      <li><b>3.6</b> — diárias de 50 € (Portugal) e 70 € (estrangeiro).</li>
+      <li><b>3.2</b> — tips em euros e dólares, por dia.</li>
+      <li><b>3.0</b> — resumo com o total até à data.</li>
+      <li><b>2.5</b> — quinzenas e dia normal de 9 horas.</li>
+      <li><b>2.3</b> — avisos de cada hora extra e do jantar.</li>
+      <li><b>2.0</b> — tema escuro, importação de meses antigos e folha Excel
+      da empresa.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="page" id="page-resumo" hidden>
+  <div class="page-head">
+    <button id="resumo-back" class="icon-btn sm" type="button" aria-label="Voltar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h2>Resumo</h2>
+  </div>
+
+  <div class="total-card">
+    <span>Total até à data</span>
+    <b id="resumo-total">0,00 €</b>
+    <small id="resumo-detalhe">—</small>
+  </div>
+
+  <div id="resumo-lista"></div>
+</div>
+
+<!-- ============ Folha: menu ============ -->
+<div class="sheet" id="sheet-menu" hidden>
+  <div class="sheet-backdrop" data-close="sheet-menu"></div>
+  <div class="sheet-panel sheet-panel-sm menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="sheet-grab"></div>
+    <h2 id="menu-title">Menu</h2>
+    <div class="menu-list">
+      <button id="btn-resumo" class="menu-item" type="button">
+        <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M9.5 19V5M15 19v-6M20.5 19v-9"/></svg></span>
+        <span class="menu-label">Resumo mensal</span>
+        <span class="menu-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-ajuda" class="menu-item" type="button">
+        <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.01"/></svg></span>
+        <span class="menu-label">Instruções</span>
+        <span class="menu-chev" aria-hidden="true">›</span>
+      </button>
+      <button id="btn-settings" class="menu-item" type="button">
+        <span class="menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.11a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1z"/></svg></span>
+        <span class="menu-label">Definições</span>
+        <span class="menu-chev" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Folha: editar dia ============ -->
+<div class="sheet" id="sheet-day" hidden>
+  <div class="sheet-backdrop" data-close="sheet-day"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="day-title">
+    <div class="sheet-grab"></div>
+    <h2 id="day-title">editar dia</h2>
+    <p class="sheet-sub" id="day-sub"></p>
+
+    <div class="sec" id="sec-time">
+      <button class="sec-head" type="button" aria-expanded="true">
+        <span>Horas</span><small class="sec-sum" id="sum-time"></small>
+      </button>
+      <div class="sec-body">
+        <div class="seg" id="type-seg" role="group" aria-label="Tipo de dia">
+          <button type="button" data-type="work">Trabalho</button>
+          <button type="button" data-type="off">Folga</button>
+          <button type="button" data-type="vacation">Férias</button>
+          <button type="button" data-type="sick">Baixa</button>
+        </div>
+
+        <div id="times-fields">
+          <div class="field-row">
+            <label class="field">
+              <span>Entrada</span>
+              <input type="time" id="in-time" step="60">
+            </label>
+            <label class="field">
+              <span>Saída</span>
+              <input type="time" id="out-time" step="60">
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="no-lunch">
+            <span>Sem tempo para refeição <b>· +1h de extra</b></span>
+          </label>
+        </div>
+
+        <label class="check" id="ignored-wrap" hidden>
+          <input type="checkbox" id="ignored">
+          <span>Já não avisar sobre este dia</span>
+        </label>
+      </div>
+    </div>
+
+    <label class="field day-note">
+      <span>Nota do dia (opcional)</span>
+      <input type="text" id="note" maxlength="80" placeholder="FD Sintra/Cascais">
+    </label>
+
+    <div class="sec" id="sec-values">
+      <button class="sec-head" type="button" aria-expanded="false">
+        <span>Tips e diárias</span><small class="sec-sum" id="sum-values"></small>
+      </button>
+      <div class="sec-body" hidden>
+        <label class="field">
+          <span>Tips</span>
+          <div class="tips-line">
+            <div class="tips-box">
+              <b>€</b>
+              <input type="number" id="tips" min="0" step="0.5" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="tips-box">
+              <b>$</b>
+              <input type="number" id="tips-usd" min="0" step="0.5" inputmode="decimal" placeholder="0">
+            </div>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Diária</span>
+          <select id="diaria">
+            <option value="">Sem diária</option>
+            <option value="pt">Portugal · 50 €</option>
+            <option value="int">Estrangeiro · 70 €</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="sec" id="sec-money">
+      <button class="sec-head" type="button" aria-expanded="false">
+        <span>Despesas e cobrança</span><small class="sec-sum" id="sum-money"></small>
+      </button>
+      <div class="sec-body" hidden>
+        <label class="field">
+          <span>Despesas (€)</span>
+          <input type="number" id="exp-total" min="0" step="0.5" inputmode="decimal" placeholder="0">
+          <small class="hint">a pagar pelo escritório</small>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Cobrança</span>
+            <select id="pay-method">
+              <option value="">Sem cobrança</option>
+              <option value="cash">Dinheiro</option>
+              <option value="card">Multibanco</option>
+              <option value="link">Link</option>
+              <option value="mixed">Misto</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Valor cobrado (€)</span>
+            <input type="number" id="pay-amount" min="0" step="0.5" inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+
+        <label class="field" id="pay-ref-wrap" hidden>
+          <span>Referência do serviço</span>
+          <input type="text" id="pay-ref" maxlength="60" placeholder="ex.: 118">
+        </label>
+      </div>
+    </div>
+
+
+    <p class="preview" id="day-preview"></p>
+    <p class="field-error" id="day-errors" role="alert" hidden></p>
+
+    <div class="sheet-actions">
+      <button id="day-delete" class="btn-danger" type="button">Apagar</button>
+      <button id="day-save" class="btn-primary" type="button">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Folha: exportar ============ -->
+<div class="sheet" id="sheet-export" hidden>
+  <div class="sheet-backdrop" data-close="sheet-export"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="sheet-grab"></div>
+    <h2 id="export-title">Ações Excel</h2>
+    <p class="sheet-sub" id="export-sub">novembro 2026</p>
+
+    <div class="template-box">
+      <div>
+        <strong>Folha da empresa</strong>
+        <p id="template-name">Nenhum ficheiro escolhido</p>
+      </div>
+      <button id="btn-pick-template" class="btn-ghost" type="button">Escolher…</button>
+    </div>
+
+    <button id="btn-export-template" class="btn-primary wide" type="button" disabled>
+      Preencher folha da empresa
+    </button>
+    <p class="hint" id="export-result" hidden></p>
+
+    <div class="sep"></div>
+    <button id="btn-import" class="btn-ghost wide" type="button">
+      Importar de uma folha já preenchida
+    </button>
+    <p class="hint">
+      Lê um mapa da empresa que já esteja preenchido (de outro mês) e traz o
+      extra e os jantares para a app. Vai para o <b>mês que estiveres a ver</b> e
+      substitui os dias desse mês.
+    </p>
+
+    <p class="hint">A folha da empresa é preenchida nas células originais; o resto do ficheiro fica igual.</p>
+  </div>
+</div>
+
+<!-- ============ Folha: definições ============ -->
+<div class="sheet" id="sheet-settings" hidden>
+  <div class="sheet-backdrop" data-close="sheet-settings"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-grab"></div>
+    <h2 id="settings-title">Definições</h2>
+
+    <h3 class="settings-group">Aparência</h3>
+    <div class="field">
+      <span>Tema</span>
+      <div class="seg" id="theme-seg" role="group" aria-label="Tema">
+        <button type="button" data-theme="auto">Automático</button>
+        <button type="button" data-theme="light">Claro</button>
+        <button type="button" data-theme="dark">Escuro</button>
+      </div>
+    </div>
+
+    <h3 class="settings-group">Horário</h3>
+    <div class="field-row">
+      <label class="field">
+        <span>Extra a partir de (h)</span>
+        <input type="number" id="set-target" min="1" max="24" step="0.5" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>Jantar a partir de (h)</span>
+        <input type="number" id="set-threshold" min="0" max="24" step="0.5" inputmode="decimal">
+      </label>
+    </div>
+    <h3 class="settings-group">Valores</h3>
+    <div class="field-row">
+      <label class="field">
+        <span>Valor do jantar (€)</span>
+        <input type="number" id="set-bonus" min="0" step="0.5" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>Valor da hora extra (€)</span>
+        <input type="number" id="set-rate" min="0" step="0.5" inputmode="decimal">
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span>Valor da folga (€)</span>
+        <input type="number" id="set-folgaeur" min="0" step="1" inputmode="decimal">
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Diária Portugal (€)</span>
+        <input type="number" id="set-diaria-pt" min="0" step="1" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>Diária estrangeiro (€)</span>
+        <input type="number" id="set-diaria-int" min="0" step="1" inputmode="decimal">
+      </label>
+    </div>
+
+    <div id="auto-punch-section">
+    <h3 class="settings-group">Picagem automática</h3>
+    <div class="field">
+      <span>Picagem automática (GPS)</span>
+      <div class="seg" id="auto-seg" role="group" aria-label="Picagem automática">
+        <button type="button" data-auto="off">Desligada</button>
+        <button type="button" data-auto="on">Ligada</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span>Raio (metros)</span>
+        <input type="number" id="set-auto-radius" min="100" max="1500" step="50" inputmode="numeric" placeholder="250">
+      </label>
+      <div class="field">
+        <span>Local do trabalho</span>
+        <button id="btn-workloc" class="btn-ghost" type="button">Usar a minha localização</button>
+      </div>
+    </div>
+    <p class="hint" id="auto-hint"></p>
+    </div>
+
+    <h3 class="settings-group">Cópias de segurança</h3>
+    <div class="field-actions">
+      <button id="btn-backup" class="btn-ghost" type="button">Guardar cópia</button>
+      <button id="btn-restore" class="btn-ghost" type="button">Restaurar cópia</button>
+    </div>
+
+    <div class="sheet-actions">
+      <button id="settings-close" class="btn-secondary" type="button">Fechar</button>
+      <button id="settings-save" class="btn-primary" type="button">Guardar</button>
+    </div>
+    <p class="hint" id="backup-hint"></p>
+    <p class="hint" id="about"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/vendor/fflate.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/pwa-bridge.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
