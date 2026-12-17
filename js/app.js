@@ -402,7 +402,7 @@
       + tipTexto(val.q1.tipsEur, val.q1.tipsUsd);
     $('q2-detail').textContent = C.fmtDur(val.q2.extra) + ' extra · '
       + val.q2.jantares + (val.q2.jantares === 1 ? ' jantar' : ' jantares')
-      + ' · ' + val.folgasNao + (val.folgasNao === 1 ? ' folga' : ' folgas')
+      + ' · ' + val.folgasNao + (val.folgasNao === 1 ? ' folga não gozada' : ' folgas não gozadas')
       + tipTexto(val.q2.tipsEur, val.q2.tipsUsd);
 
     var tMes = [];
@@ -641,7 +641,7 @@
       det.className = 'rr-valores';
       det.textContent = C.fmtDur(val.extra) + ' extra · ' + val.jantares
         + (val.jantares === 1 ? ' jantar' : ' jantares') + ' · ' + val.folgas
-        + (val.folgas === 1 ? ' folga' : ' folgas')
+        + (val.folgas === 1 ? ' folga gozada' : ' folgas gozadas')
         + tipTexto(val.tipsEur, val.tipsUsd);
       esq.appendChild(nome);
       esq.appendChild(det);
@@ -673,7 +673,7 @@
 
     $('resumo-total').textContent = fmtMoney(total);
     $('resumo-detalhe').textContent = fmtMoney(totExtra) + ' de horas · '
-      + fmtMoney(totJantares) + ' de jantares · ' + fmtMoney(totFolgas) + ' de folgas · '
+      + fmtMoney(totJantares) + ' de jantares · ' + fmtMoney(totFolgas) + ' de folgas não gozadas · '
       + fmtMoney(totTips) + ' de tips'
       + (totTipsUsd > 0 ? ' · ' + fmtCur(totTipsUsd, 'usd') + ' de tips' : '')
       + ' · ' + fmtMoney(totDiaria) + ' de diárias'
@@ -2162,8 +2162,8 @@
     var now = new Date();
     view = { year: now.getFullYear(), month: now.getMonth() };
     $('about').textContent = window.__EXTRAS_PWA__
-      ? 'Ponto e Extras 6.0.6 · versão PWA · dados guardados neste dispositivo'
-      : 'Ponto e Extras 6.0.6 · dados guardados no telemóvel';
+      ? 'Ponto e Extras 6.0.7 · versão PWA · dados guardados neste dispositivo'
+      : 'Ponto e Extras 6.0.7 · dados guardados no telemóvel';
 
     applyTheme(settings().theme);
     markThemeSeg();

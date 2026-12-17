@@ -1,7 +1,7 @@
 /* Service worker — guarda a shell para funcionar offline.
  * Estratégia network-first: com rede usa sempre a versão mais recente
  * (e atualiza a cache); sem rede responde da cache. */
-var CACHE = 'ponto-e-extras-v12';
+var CACHE = 'ponto-e-extras-v13';
 var ASSETS = [
   './',
   'index.html',

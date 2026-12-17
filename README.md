@@ -1,6 +1,6 @@
 # Ponto e Extras — PWA
 
-Versão web (PWA) da app Ponto e Extras, baseada na versão Android 6.0.6.
+Versão web (PWA) da app Ponto e Extras, baseada na versão Android 6.0.7.
 
 - Abrir no Safari: Partilhar → **Adicionar ao Ecrã Principal**.
 - A folha Excel da empresa é escolhida dentro da app (Ações Excel).
